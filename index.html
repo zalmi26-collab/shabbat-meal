@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ארוחת שבת משותפת</title>
+<meta name="description" content="שבת חנוכה תשפ״ז. בחרו מה אתם מביאים לארוחה ורשמו את השם.">
+<meta property="og:title" content="ארוחת שבת משותפת">
+<meta property="og:description" content="שבת חנוכה תשפ״ז. בחרו מה אתם מביאים ורשמו את השם.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="he_IL">
+<meta property="og:image" content="https://zalmi26-collab.github.io/shabbat-meal/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="theme-color" content="#24539e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Frank+Ruhl+Libre:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: warm and festive, calm enough for a shul notice; a community Shabbat table.
+IDEA: a set Shabbat table seen from above, where every plate is one dish someone brings.
+PICTURE: tablecloth with an embroidered tchelet border, challot under a cover, a kiddush cup; plates fill as people sign up.
+COLOUR and TYPE: white linen, tchelet ink, kiddush-wine accent; Frank Ruhl Libre (siddur lettering) titles, Assistant body.
+LAYOUT: one calm column up to 660px; title, table, progress, sticky category row, the menu, extras, share.
+*/
+:root{
+  --bg:#f7f8fb;--cloth:#ffffff;--ink:#16253f;--muted:#5a6880;--blue:#24539e;--blue-2:#dfe8f6;
+  --wine:#8b1e3f;--wine-2:#f6e3e9;--line:#dbe2ec;--plate:#ffffff;--shadow:rgba(22,37,63,.10);
+  --serif:'Frank Ruhl Libre','Times New Roman',serif;--sans:'Assistant',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --bg:#0e1626;--cloth:#152137;--ink:#edf0f5;--muted:#a5b1c4;--blue:#93b4ee;--blue-2:#1c2d4b;
+  --wine:#ec8aa6;--wine-2:#3a1b28;--line:#273a5b;--plate:#1b2a45;--shadow:rgba(0,0,0,.35);
+}}
+:root[data-theme=dark]{
+  --bg:#0e1626;--cloth:#152137;--ink:#edf0f5;--muted:#a5b1c4;--blue:#93b4ee;--blue-2:#1c2d4b;
+  --wine:#ec8aa6;--wine-2:#3a1b28;--line:#273a5b;--plate:#1b2a45;--shadow:rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--sans);overflow-x:clip}
+button,input{font:inherit;color:inherit}
+.wrap{max-width:660px;margin:0 auto;padding:0 18px}
+
+header{padding:34px 0 8px}
+.logo{display:block;height:72px;width:auto;max-width:75%;object-fit:contain;margin:0 0 16px}
+.logo[hidden]{display:none}
+.sub{margin:0 0 4px;color:var(--muted);font-size:16px}
+h1{font:700 clamp(34px,8vw,48px)/1.05 var(--serif);margin:0;text-wrap:balance;color:var(--ink)}
+.details{margin:10px 0 0;color:var(--ink);font-size:16px;white-space:pre-line}
+
+.table{margin:22px -6px 0}
+.table svg{display:block;width:100%;height:auto;overflow:visible}
+.plate{transform-box:fill-box;transform-origin:center}
+.t-sh{fill:var(--shadow)}.t-cl{fill:var(--cloth);stroke:var(--line)}.t-em{fill:none;stroke:var(--blue)}
+.t-pl{fill:var(--plate);stroke:var(--line);stroke-width:1.2}.t-open{fill:none;stroke:var(--blue);stroke-width:1.2;stroke-dasharray:2 3;opacity:.55}
+.t-cov{fill:var(--blue)}.t-wine{fill:var(--wine)}
+.plate.pop{animation:pop .7s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{0%{transform:scale(.3)}100%{transform:scale(1)}}
+.progress{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:10px 0 0;flex-wrap:wrap}
+.progress b{font:700 26px/1 var(--serif)}
+.progress span{color:var(--muted);font-size:15px}
+.bar{height:6px;border-radius:6px;background:var(--blue-2);margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--blue);border-radius:6px;transition:width .6s ease}
+.msg{margin:18px 0 0;font-size:16px;color:var(--muted)}
+.demo{margin:12px 0 0;font-size:14px;color:var(--wine)}
+
+nav.cats{position:sticky;top:0;z-index:5;background:var(--bg);margin-top:20px;border-bottom:1px solid var(--line)}
+nav.cats .row{display:flex;gap:6px;overflow-x:auto;padding:10px 18px;max-width:660px;margin:0 auto;scrollbar-width:none}
+nav.cats .row::-webkit-scrollbar{display:none}
+nav.cats a{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:6px 13px;border-radius:20px;
+  text-decoration:none;color:var(--ink);font-size:15px;font-weight:600;background:var(--cloth);border:1px solid var(--line)}
+nav.cats a small{color:var(--muted);font-weight:400}
+nav.cats a:focus-visible,button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.dot{width:11px;height:11px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+
+main{padding-bottom:40px}
+section.cat{padding-top:26px}
+h2{display:flex;align-items:center;gap:10px;font:700 25px/1.2 var(--serif);margin:0 0 6px}
+h2 small{font:400 15px var(--sans);color:var(--muted);margin-inline-start:auto}
+ul.items{list-style:none;margin:0;padding:0}
+li.item{padding:14px 0 16px;border-bottom:1px solid var(--line)}
+li.item:last-child{border-bottom:0}
+.ihead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.iname{font-weight:700;font-size:19px}
+.istat{font-size:14px;color:var(--muted);margin-inline-start:auto;white-space:nowrap}
+.istat.done{color:var(--blue);font-weight:600}
+.inote{margin:2px 0 0;color:var(--muted);font-size:15px}
+.slots{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.slot{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border-radius:12px;font-size:16px;max-width:100%}
+.slot.taken{background:var(--blue-2)}
+.slot.taken b{font-weight:700}
+.slot.taken .sn{color:var(--muted);font-size:15px;overflow-wrap:anywhere}
+.slot.mine{background:var(--wine-2);box-shadow:inset 0 0 0 1.5px var(--wine)}
+.slot.open{cursor:pointer;border:1.5px dashed var(--blue);background:transparent;color:var(--blue);font-weight:700}
+.slot.open:hover{background:var(--blue-2)}
+.slot.open svg{width:16px;height:16px;flex:none}
+.x{border:0;background:none;color:var(--wine);font-size:14px;font-weight:700;cursor:pointer;padding:6px 4px;min-height:32px;text-decoration:underline;text-underline-offset:3px}
+.x.sure{background:var(--wine);color:#fff;border-radius:8px;padding:6px 10px;text-decoration:none}
+
+.extra-add{margin-top:14px}
+.share{margin:34px 0 0;padding:22px;border-radius:18px;background:var(--cloth);border:1px solid var(--line)}
+.share h2{font-size:22px}
+.share p{margin:0 0 14px;color:var(--muted);font-size:15px}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 18px;border-radius:12px;
+  font-weight:700;font-size:16px;text-decoration:none;cursor:pointer;border:0}
+.btn.primary{background:var(--blue);color:var(--cloth)}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.wa{background:#1f8f4e;color:#fff}
+.btn svg{width:19px;height:19px;flex:none}
+.copyfield{margin-top:10px;width:100%;font-size:14px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);direction:ltr}
+footer{color:var(--muted);font-size:14px;padding:24px 0 40px;text-align:center}
+
+.state{padding:60px 0;text-align:center;color:var(--muted)}
+.state .btn{margin-top:14px}
+
+.sheet{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
+.scrim{position:absolute;inset:0;background:rgba(10,18,32,.45)}
+.panel{position:relative;width:100%;max-width:520px;background:var(--cloth);border-radius:22px 22px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom));
+  box-shadow:0 -10px 40px var(--shadow);animation:up .28s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+@media (min-width:600px){.sheet{align-items:center}.panel{border-radius:22px}}
+.panel h3{font:700 26px/1.15 var(--serif);margin:0}
+.panel .pnote{margin:4px 0 0;color:var(--muted);font-size:15px}
+.panel label{display:block;margin-top:16px;font-weight:600;font-size:15px}
+.panel input{display:block;width:100%;margin-top:6px;font-size:17px;padding:12px 14px;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg)}
+.panel input:focus{border-color:var(--blue);outline:none;box-shadow:0 0 0 3px var(--blue-2)}
+.err{color:var(--wine);font-size:15px;min-height:1.4em;margin:10px 0 0}
+.panel .btns{margin-top:8px}
+.panel .btns .primary{flex:1}
+
+.toast{position:fixed;inset-inline:0;bottom:calc(18px + env(safe-area-inset-bottom));z-index:30;display:flex;justify-content:center;pointer-events:none}
+.toast span{background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;font-size:16px;box-shadow:0 8px 24px var(--shadow);
+  opacity:0;transform:translateY(12px);transition:.25s}
+.toast.on span{opacity:1;transform:none}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img class="logo" id="logo" alt="בית תפילה משקפיים - דונה" src="" hidden>
+    <p class="sub" id="sub"></p>
+    <h1 id="title">ארוחה משותפת</h1>
+    <p class="details" id="details" hidden></p>
+    <div class="table" id="table" aria-hidden="true"></div>
+    <div id="prog" hidden>
+      <div class="progress"><b id="pcount"></b><span id="ptext"></span></div>
+      <div class="bar"><i id="pbar"></i></div>
+    </div>
+    <p class="msg" id="msg" hidden></p>
+    <p class="demo" id="demo" hidden>תצוגה לדוגמה עם הרשמות לדוגמה. הרשמות כאן לא נשמרות.</p>
+  </header>
+</div>
+<nav class="cats" id="cats" hidden aria-label="קטגוריות"><div class="row" id="catrow"></div></nav>
+<div class="wrap">
+  <main id="main"><div class="state" id="loading">טוען את התפריט…</div></main>
+  <section class="share" id="share" hidden>
+    <h2>להזמין עוד אנשים</h2>
+    <p>שלחו את הלינק לקבוצה. כל אחד נכנס, רואה מה עוד חסר ונרשם.</p>
+    <div class="btns">
+      <a class="btn wa" id="wa" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>
+        שיתוף בוואטסאפ
+      </a>
+      <button class="btn ghost" id="copy" type="button">העתקת הלינק</button>
+    </div>
+    <input class="copyfield" id="copyfield" readonly hidden aria-label="הלינק לדף">
+  </section>
+  <footer id="foot" hidden>ההרשמות נשמרות אצל המארגן. אפשר לבטל רק מהמכשיר שממנו נרשמתם.</footer>
+</div>
+
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sh-title">
+  <div class="scrim" data-close></div>
+  <form class="panel" id="form" novalidate>
+    <h3 id="sh-title"></h3>
+    <p class="pnote" id="sh-note"></p>
+    <label for="f-name">השם שלך</label>
+    <input id="f-name" maxlength="40" autocomplete="name" placeholder="למשל: משפחת כהן" enterkeyhint="next">
+    <label for="f-note" id="f-note-l">מה בדיוק? (לא חובה)</label>
+    <input id="f-note" maxlength="80" placeholder="למשל: עוגת שמרים, פרווה" enterkeyhint="done">
+    <p class="err" id="f-err" role="alert"></p>
+    <div class="btns">
+      <button type="submit" class="btn primary" id="f-go">אני על זה</button>
+      <button type="button" class="btn ghost" data-close>לא עכשיו</button>
+    </div>
+  </form>
+</div>
+<div class="toast" id="toast" aria-live="polite"><span id="toast-t"></span></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {
+  get(k){ try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v){ try { localStorage.setItem(k, v); } catch (e) {} }
+};
+const COLORS = ['#c58a2c', '#5e7d3a', '#b4523a', '#7f5537', '#d0843a', '#4f7397', '#8b1e3f', '#6b5a8e'];
+const EXTRA = '__extra__';
+const PLUS = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+
+let token = store.get('meal_token');
+if (!token) {
+  token = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : (Date.now().toString(36) + Math.random().toString(36).slice(2));
+  store.set('meal_token', token);
+}
+
+const API_URL = 'https://script.google.com/macros/s/AKfycbz513yvyrod8Vi-s2Vr3Mmg1fsaocGuyGH3OtNTvb4gSvdQshZxLKPtEvTYJiy595phqQ/exec';
+const inGas = typeof google !== 'undefined' && google.script && google.script.run;
+const useApi = !inGas && /\.github\.io$/.test(location.hostname);
+const live = inGas || useApi;
+const api = inGas
+  ? (fn, ...args) => new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...args))
+  : useApi ? callApi : makeDemo();
+
+function callApi(fn, ...a) {
+  const body = fn === 'signUp' ? { action: fn, key: a[0], name: a[1], note: a[2], token: a[3] }
+    : fn === 'cancel' ? { action: fn, id: a[0], token: a[1] } : { action: 'getState', token: a[0] };
+  return fetch(API_URL, { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
+    .then(r => { if (!r.ok) throw new Error('NET'); return r.json(); })
+    .then(j => { if (!j || !j.ok) throw new Error((j && j.error) || 'ERR'); return j.state; });
+}
+
+let state = null, seen = null, current = null, armed = null;
+
+/* ---------- רינדור ---------- */
+function render() {
+  const s = state.settings;
+  $('title').textContent = s.title;
+  document.title = s.title;
+  $('sub').textContent = s.subtitle;
+  $('details').textContent = s.details; $('details').hidden = !s.details;
+  $('msg').textContent = s.message; $('msg').hidden = !s.message;
+  $('demo').hidden = !!live;
+
+  const plates = [];
+  state.cats.forEach((c, ci) => c.items.forEach(it => {
+    for (let i = 0; i < it.qty; i++) plates.push({ color: COLORS[ci % COLORS.length], slot: it.slots[i] || null });
+  }));
+  const ids = new Set(plates.filter(p => p.slot).map(p => p.slot.id));
+  $('table').innerHTML = tableSvg(plates, seen);
+  seen = ids;
+
+  $('prog').hidden = false;
+  $('pcount').textContent = state.taken + ' מתוך ' + state.total;
+  const left = state.total - state.taken;
+  $('ptext').textContent = left > 0 ? 'מנות כבר שובצו. חסרות עוד ' + left + '.' : 'כל המנות שובצו. תודה לכולם!';
+  $('pbar').style.width = (state.total ? Math.round(100 * state.taken / state.total) : 0) + '%';
+
+  $('catrow').innerHTML = state.cats.map((c, ci) => {
+    const t = c.items.reduce((a, it) => a + it.qty, 0);
+    const f = c.items.reduce((a, it) => a + Math.min(it.qty, it.slots.length), 0);
+    return '<a href="#c-' + ci + '" data-go="' + ci + '"><span class="dot" style="background:' + COLORS[ci % COLORS.length] + '"></span>' +
+      esc(c.name) + ' <small>' + f + '/' + t + '</small></a>';
+  }).join('') + '<a href="#c-x" data-go="x">משהו נוסף</a>';
+  $('cats').hidden = false;
+
+  $('main').innerHTML = state.cats.map((c, ci) => {
+    const t = c.items.reduce((a, it) => a + it.qty, 0);
+    const f = c.items.reduce((a, it) => a + Math.min(it.qty, it.slots.length), 0);
+    return '<section class="cat" id="c-' + ci + '"><h2><span class="dot" style="background:' + COLORS[ci % COLORS.length] + '"></span>' +
+      esc(c.name) + '<small>' + f + ' מתוך ' + t + '</small></h2><ul class="items">' +
+      c.items.map((it, ii) => itemHtml(it, ci + '.' + ii)).join('') + '</ul></section>';
+  }).join('') + extrasHtml();
+
+  const url = inGas ? state.url : location.href.split('#')[0].split('?')[0];
+  $('wa').href = 'https://wa.me/?text=' + encodeURIComponent(s.title + (s.subtitle ? '\n' + s.subtitle : '') + '\nמה אתם מביאים? נרשמים כאן:\n' + url);
+  $('copyfield').value = url;
+  $('share').hidden = false;
+  $('foot').hidden = false;
+}
+
+function itemHtml(it, ref) {
+  const n = Math.min(it.qty, it.slots.length), left = it.qty - n;
+  const stat = left === 0 ? '<span class="istat done">מכוסה ✓</span>'
+    : it.qty > 1 ? '<span class="istat">' + (n ? 'נשארו ' + left + ' מתוך ' + it.qty : 'צריך ' + it.qty) + '</span>' : '';
+  return '<li class="item"><div class="ihead"><span class="iname">' + esc(it.name) + '</span>' + stat + '</div>' +
+    (it.note ? '<p class="inote">' + esc(it.note) + '</p>' : '') +
+    '<div class="slots">' + it.slots.map(slotHtml).join('') +
+    (left > 0 ? '<button class="slot open" type="button" data-take="' + ref + '">' + PLUS + 'אני על זה</button>' : '') +
+    '</div></li>';
+}
+
+function slotHtml(sl) {
+  return '<span class="slot taken' + (sl.mine ? ' mine' : '') + '"><b>' + esc(sl.name) + '</b>' +
+    (sl.note ? '<span class="sn">' + esc(sl.note) + '</span>' : '') +
+    (sl.mine ? '<button class="x' + (armed === sl.id ? ' sure' : '') + '" type="button" data-cancel="' + esc(sl.id) + '">' +
+      (armed === sl.id ? 'לבטל?' : 'ביטול') + '</button>' : '') + '</span>';
+}
+
+function extrasHtml() {
+  return '<section class="cat" id="c-x"><h2>משהו נוסף</h2>' +
+    '<p class="inote">רוצים להביא משהו שלא ברשימה? מעולה, רק תעדכנו כאן.</p>' +
+    (state.extras.length ? '<div class="slots">' + state.extras.map(slotHtml).join('') + '</div>' : '') +
+    '<div class="extra-add"><button class="slot open" type="button" data-take="x">' + PLUS + 'להוסיף משהו</button></div></section>';
+}
+
+/* שולחן שבת במבט מלמעלה: כל צלחת היא מנה אחת */
+function tableSvg(plates, before) {
+  const n = plates.length, per = Math.max(5, Math.ceil(n / 2));
+  const W = 600, H = 210, x0 = 44, x1 = 556, step = (x1 - x0) / per, r = Math.min(19, step * 0.4);
+  const yTop = 50, yBot = H - 50, f = v => Math.round(v * 10) / 10;
+  let g = '';
+  plates.forEach((p, i) => {
+    const row = i < per ? 0 : 1, k = row ? i - per : i;
+    const x = f(x1 - step * (k + 0.5)), y = row ? yBot : yTop;
+    const isNew = p.slot && before && !before.has(p.slot.id);
+    g += '<g class="plate' + (isNew ? ' pop' : '') + '">' +
+      '<circle class="t-sh" cx="' + x + '" cy="' + (y + 1.5) + '" r="' + f(r) + '"/>' +
+      '<circle class="t-pl" cx="' + x + '" cy="' + y + '" r="' + f(r) + '"/>' +
+      (p.slot
+        ? '<circle cx="' + x + '" cy="' + y + '" r="' + f(r * 0.6) + '" fill="' + p.color + '"/>' +
+          '<ellipse cx="' + f(x - r * 0.2) + '" cy="' + f(y - r * 0.22) + '" rx="' + f(r * 0.24) + '" ry="' + f(r * 0.13) + '" fill="#fff" opacity=".35"/>'
+        : '<circle class="t-open" cx="' + x + '" cy="' + y + '" r="' + f(r * 0.66) + '"/>') +
+      '</g>';
+  });
+  const cx = W / 2, cy = H / 2;
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '">' +
+    '<rect class="t-sh" x="10" y="12" width="580" height="190" rx="22"/>' +
+    '<rect class="t-cl" x="8" y="8" width="584" height="190" rx="22"/>' +
+    '<rect class="t-em" x="20" y="20" width="560" height="166" rx="14" stroke-width="1.6" stroke-dasharray="1 6" stroke-linecap="round" opacity=".7"/>' +
+    '<rect class="t-em" x="26" y="26" width="548" height="154" rx="11" stroke-width=".8" opacity=".35"/>' +
+    /* כיסוי חלות */
+    '<rect class="t-cov" x="' + (cx - 56) + '" y="' + (cy - 19) + '" width="96" height="38" rx="12"/>' +
+    '<rect x="' + (cx - 50) + '" y="' + (cy - 13) + '" width="84" height="26" rx="8" fill="none" stroke="#fff" stroke-width="1.2" stroke-dasharray="1 4" stroke-linecap="round" opacity=".8"/>' +
+    '<path d="M' + (cx - 8) + ' ' + (cy - 7) + 'l6 10.4h-12z M' + (cx - 8) + ' ' + (cy + 7) + 'l6-10.4h-12z" fill="none" stroke="#fff" stroke-width="1.2" opacity=".85"/>' +
+    /* גביע קידוש */
+    '<circle class="t-sh" cx="' + (cx + 70) + '" cy="' + (cy + 1.5) + '" r="14"/>' +
+    '<circle cx="' + (cx + 69) + '" cy="' + cy + '" r="14" fill="#c9ced8"/>' +
+    '<circle class="t-wine" cx="' + (cx + 69) + '" cy="' + cy + '" r="10.5"/>' +
+    '<ellipse cx="' + (cx + 65) + '" cy="' + (cy - 4) + '" rx="3.5" ry="2" fill="#fff" opacity=".4"/>' +
+    g + '</svg>';
+}
+
+/* ---------- פעולות ---------- */
+function load(quiet) {
+  return api('getState', token).then(st => { state = st; render(); }).catch(err => {
+    if (quiet) return;
+    $('main').innerHTML = '<div class="state">לא הצלחנו לטעון את התפריט. בדקו את החיבור לאינטרנט.<br>' +
+      '<button class="btn primary" type="button" id="retry">לנסות שוב</button></div>';
+  });
+}
+
+function openSheet(ref) {
+  let title, note, extra = ref === 'x';
+  if (extra) { current = { key: EXTRA, extra: true }; title = 'משהו שלא ברשימה'; note = 'ספרו מה אתם מביאים, כדי שלא יהיו כפילויות.'; }
+  else {
+    const [ci, ii] = ref.split('.').map(Number), it = state.cats[ci].items[ii];
+    current = { key: it.key, extra: false };
+    title = it.name; note = state.cats[ci].name + (it.note ? '. ' + it.note : '');
+  }
+  $('sh-title').textContent = title;
+  $('sh-note').textContent = note;
+  $('f-note-l').textContent = extra ? 'מה מביאים?' : 'מה בדיוק? (לא חובה)';
+  $('f-note').placeholder = extra ? 'למשל: קערת פופקורן לילדים' : 'למשל: עוגת שמרים, פרווה';
+  $('f-name').value = store.get('meal_name') || '';
+  $('f-note').value = '';
+  $('f-err').textContent = '';
+  $('f-go').disabled = false; $('f-go').textContent = 'אני על זה';
+  $('sheet').hidden = false;
+  setTimeout(() => ($('f-name').value ? $('f-note') : $('f-name')).focus(), 60);
+}
+function closeSheet() { $('sheet').hidden = true; current = null; }
+
+function errText(e) {
+  const m = String((e && e.message) || e);
+  if (m.includes('FULL')) return 'מישהו הקדים אותך, הפריט הזה כבר מלא. אפשר לבחור משהו אחר.';
+  if (m.includes('NO_NAME')) return 'כתבו שם, כדי שכולם ידעו מי מביא.';
+  if (m.includes('NO_WHAT')) return 'כתבו מה אתם מביאים.';
+  if (m.includes('GONE')) return 'הפריט הזה כבר לא בתפריט. רעננו את הדף.';
+  if (m.includes('NOT_YOURS')) return 'אפשר לבטל רק מהמכשיר שממנו נרשמתם.';
+  return 'ההרשמה לא נשמרה. בדקו את החיבור ונסו שוב.';
+}
+
+let toastTimer;
+function toast(t) {
+  $('toast-t').textContent = t; $('toast').classList.add('on');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.remove('on'), 2600);
+}
+
+$('form').addEventListener('submit', e => {
+  e.preventDefault();
+  if (!current) return;
+  const name = $('f-name').value.trim(), note = $('f-note').value.trim();
+  if (!name) { $('f-err').textContent = errText('NO_NAME'); $('f-name').focus(); return; }
+  if (current.extra && !note) { $('f-err').textContent = errText('NO_WHAT'); $('f-note').focus(); return; }
+  store.set('meal_name', name);
+  $('f-go').disabled = true; $('f-go').textContent = 'שומר…';
+  api('signUp', current.key, name, note, token).then(st => {
+    state = st; closeSheet(); render(); toast('נרשמת. תודה רבה!');
+  }).catch(err => {
+    $('f-err').textContent = errText(err);
+    $('f-go').disabled = false; $('f-go').textContent = 'אני על זה';
+    if (String(err && err.message || err).includes('FULL')) load(true);
+  });
+});
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-take],[data-cancel],[data-close],[data-go],#retry,#copy');
+  if (!t) { if (armed) { armed = null; render(); } return; }
+  if (t.dataset.take) openSheet(t.dataset.take);
+  else if (t.hasAttribute('data-close')) closeSheet();
+  else if (t.dataset.go) {
+    e.preventDefault();
+    const el = $('c-' + t.dataset.go);
+    if (el) el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  }
+  else if (t.id === 'retry') { $('main').innerHTML = '<div class="state">טוען את התפריט…</div>'; load(); }
+  else if (t.id === 'copy') {
+    const url = $('copyfield').value;
+    const ok = () => toast('הלינק הועתק');
+    const fallback = () => { $('copyfield').hidden = false; $('copyfield').select(); toast('סמנו והעתיקו את הלינק'); };
+    try { navigator.clipboard.writeText(url).then(ok, fallback); } catch (er) { fallback(); }
+  }
+  else if (t.dataset.cancel) {
+    const id = t.dataset.cancel;
+    if (armed !== id) { armed = id; render(); return; }
+    armed = null; t.disabled = true; t.textContent = 'מבטל…';
+    api('cancel', id, token).then(st => { state = st; render(); toast('ההרשמה בוטלה'); })
+      .catch(err => { render(); toast(errText(err)); });
+  }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('sheet').hidden) closeSheet(); });
+
+setInterval(() => { if (!document.hidden && $('sheet').hidden && !armed && state) load(true); }, 20000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && state) load(true); });
+
+const slow = setTimeout(() => { if (!state) $('loading').textContent = 'עוד רגע… הטעינה הראשונה לוקחת כמה שניות.'; }, 4000);
+load().then(() => clearTimeout(slow));
+
+/* ---------- מצב הדגמה (כשהדף לא רץ מתוך Apps Script) ---------- */
+function makeDemo() {
+  const menu = [
+    ['חלות וסלטים', 'חלות', 1, ''], ['חלות וסלטים', 'סלטים', 1, ''], ['חלות וסלטים', 'סלט חי', 2, ''],
+    ['חלות וסלטים', 'סלט כבד', 1, ''], ['חלות וסלטים', 'סלט ביצים', 1, ''],
+    ['עיקריות', 'תבנית שניצלים', 1, ''], ['עיקריות', 'תוספת', 1, ''], ['עיקריות', 'סיר טשולנט', 1, ''],
+    ['קינוח', 'קינוח', 1, '']
+  ].map(r => ({ cat: r[0], name: r[1], qty: r[2], note: r[3], key: r[0] + '|' + r[1] }));
+  let seq = 0;
+  const rows = [
+    ['חלות וסלטים|חלות', 'משפחת לוי', '3 חלות מתוקות'], ['חלות וסלטים|סלט חי', 'רחל ש.', 'ירקות עם לימון'],
+    ['עיקריות|סיר טשולנט', 'יוסי ונעמה', 'עם קישקע'], ['קינוח|קינוח', 'משפחת פרידמן', 'עוגת שמרים']
+  ].map(r => ({ id: 'd' + (seq++), key: r[0], name: r[1], note: r[2], token: 'demo' }));
+  const build = () => {
+    const cats = [], idx = {}; let total = 0, taken = 0;
+    menu.forEach(m => {
+      if (!(m.cat in idx)) { idx[m.cat] = cats.length; cats.push({ name: m.cat, items: [] }); }
+      const slots = rows.filter(r => r.key === m.key).map(pub);
+      total += m.qty; taken += Math.min(m.qty, slots.length);
+      cats[idx[m.cat]].items.push({ key: m.key, name: m.name, note: m.note, qty: m.qty, slots });
+    });
+    return {
+      settings: { title: 'ארוחת שבת משותפת', subtitle: 'שבת חנוכה תשפ״ז', details: '', message: 'בחרו מה אתם מביאים ורשמו את השם. אפשר לבטל מאותו טלפון שממנו נרשמתם.' },
+      cats, extras: rows.filter(r => r.key === EXTRA).map(pub), total, taken, url: ''
+    };
+  };
+  const pub = r => ({ id: r.id, name: r.name, note: r.note, mine: r.token === token });
+  const wait = v => new Promise(res => setTimeout(() => res(v), 350));
+  return (fn, ...a) => {
+    if (fn === 'signUp') {
+      const [key, name, note] = a, m = menu.find(x => x.key === key);
+      if (m && rows.filter(r => r.key === key).length >= m.qty) return wait(0).then(() => { throw new Error('FULL'); });
+      rows.push({ id: 'd' + (seq++), key, name: String(name).slice(0, 40), note: String(note).slice(0, 80), token });
+    }
+    if (fn === 'cancel') { const i = rows.findIndex(r => r.id === a[0] && r.token === token); if (i > -1) rows.splice(i, 1); }
+    return wait(build());
+  };
+}
+}
+</script>
+</body>
+</html>
